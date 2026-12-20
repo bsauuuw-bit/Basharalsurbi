@@ -1,0 +1,24 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+venv/
+.venv/
+
+# IDE
+.idea/
+
+# Local database
+storage/*.db
+storage/*.db-shm
+storage/*.db-wal
+
+# Logs
+*.log

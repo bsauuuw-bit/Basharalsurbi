@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1020">
+    <title>BASHAR AI | مساعدك الشخصي</title>
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0b1020;
+            --sidebar: #11182a;
+            --panel: #172239;
+            --panel-hover: #202d49;
+            --border: #293754;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #8294ff;
+            --accent-dark: #6579e8;
+            --danger: #fb7185;
+        }
+
+        body {
+            font-family: Tahoma, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        button, textarea, input {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .app {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+
+        .sidebar {
+            width: 280px;
+            flex-shrink: 0;
+            background: var(--sidebar);
+            border-left: 1px solid #253047;
+            padding: 22px 16px;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 30px;
+        }
+
+        .brand span {
+            color: #8b9cff;
+        }
+
+        .new-chat {
+            border: 1px solid #4757a3;
+            background: #202b4c;
+            color: white;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            margin-bottom: 20px;
+            transition: .2s;
+        }
+
+        .new-chat:hover {
+            background: #303e68;
+        }
+
+        .section-title {
+            color: #8290aa;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .search-box {
+            margin-bottom: 12px;
+        }
+
+        .search-input {
+            width: 100%;
+            background: #172239;
+            border: 1px solid #293754;
+            border-radius: 9px;
+            padding: 9px 11px;
+            color: var(--text);
+            font-size: 12px;
+            outline: none;
+            transition: .2s;
+        }
+
+        .search-input::placeholder {
+            color: #75839b;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+        }
+
+        .history-list {
+            flex: 1;
+            overflow-y: auto;
+            min-height: 0;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 9px;
+            border-radius: 9px;
+            margin-bottom: 5px;
+            color: #c3cde0;
+            cursor: pointer;
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        .history-item:hover,
+        .history-item.active {
+            background: #202b45;
+            color: white;
+        }
+
+        .history-title {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .chat-action-btn {
+            border: none;
+            background: transparent;
+            color: #8491a8;
+            padding: 4px 6px;
+            border-radius: 6px;
+            font-size: 12px;
+            opacity: 0;
+            transition: .15s;
+        }
+
+        .history-item:hover .chat-action-btn,
+        .history-item.active .chat-action-btn {
+            opacity: 1;
+        }
+
+        .rename-chat:hover {
+            color: var(--accent);
+            background: #253459;
+        }
+
+        .delete-chat:hover {
+            color: var(--danger);
+            background: #3b2638;
+        }
+
+        .empty-history {
+            color: #75839b;
+            font-size: 12px;
+            padding: 12px 5px;
+            line-height: 1.8;
+        }
+
+        .sidebar-bottom {
+            margin-top: 15px;
+            border-top: 1px solid #273249;
+            padding-top: 17px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #cbd5e1;
+            font-size: 13px;
+            min-width: 0;
+        }
+
+        .profile-name {
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            background: #344477;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-weight: bold;
+        }
+
+        .logout-btn {
+            border: 1px solid rgba(251, 113, 133, 0.45);
+            background: rgba(251, 113, 133, 0.14);
+            color: #fecdd3;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .logout-btn:hover {
+            background: rgba(251, 113, 133, 0.25);
+        }
+
+        /* Main */
+
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .topbar {
+            height: 70px;
+            flex-shrink: 0;
+            border-bottom: 1px solid #253047;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+        }
+
+        .topbar-title {
+            font-size: 15px;
+            font-weight: bold;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .online {
+            color: #4ade80;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .online.offline {
+            color: var(--danger);
+        }
+
+        /* Content */
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 20px;
+            min-height: 0;
+        }
+
+        .welcome {
+            text-align: center;
+            margin: auto;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .welcome-icon {
+            font-size: 55px;
+            color: #9baaff;
+            margin-bottom: 20px;
+        }
+
+        .welcome h1 {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .welcome h1 span {
+            color: #9baaff;
+        }
+
+        .welcome p {
+            color: var(--muted);
+            line-height: 2;
+            font-size: 15px;
+        }
+
+        .suggestions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 35px;
+        }
+
+        .suggestion {
+            padding: 17px;
+            background: #141e32;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            text-align: right;
+            color: #dbe5f5;
+            transition: .2s;
+        }
+
+        .suggestion:hover {
+            background: var(--panel-hover);
+            border-color: var(--accent);
+        }
+
+        .suggestion small {
+            display: block;
+            color: #8290aa;
+            margin-top: 8px;
+            line-height: 1.6;
+        }
+
+        /* =====================================
+           BASHAR ALSARBI - CELEBRATION BOX
+        ===================================== */
+
+        .bashar-celebration {
+            position: relative;
+            width: 100%;
+            max-width: 520px;
+            min-height: 155px;
+            margin: 30px auto 10px;
+            padding: 22px 15px;
+            overflow: hidden;
+            isolation: isolate;
+            border: 2px solid transparent;
+            border-radius: 18px;
+            background:
+                linear-gradient(#11182b, #11182b) padding-box,
+                linear-gradient(
+                    120deg,
+                    #ff1744,
+                    #ff9100,
+                    #ffee58,
+                    #00e676,
+                    #00e5ff,
+                    #651fff,
+                    #ff00c8,
+                    #ff1744
+                ) border-box;
+            box-shadow:
+                0 0 18px #ff00c855,
+                0 0 35px #00e5ff33,
+                inset 0 0 25px #ffffff0a;
+            animation: basharBorder 5s linear infinite;
+        }
+
+        .bashar-celebration::before {
+            content: "";
+            position: absolute;
+            inset: -100%;
+            z-index: -1;
+            background: conic-gradient(
+                from 0deg,
+                transparent,
+                #ff174455,
+                transparent,
+                #00e5ff55,
+                transparent,
+                #ffee5855,
+                transparent,
+                #ff00c855,
+                transparent
+            );
+            animation: basharRotate 9s linear infinite;
+        }
+
+        .bashar-celebration::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(
+                110deg,
+                transparent 15%,
+                #ffffff18 45%,
+                transparent 65%
+            );
+            transform: translateX(-100%);
+            animation: basharShine 4s ease-in-out infinite;
+        }
+
+        .bashar-name {
+            position: relative;
+            z-index: 2;
+            font-family: Tahoma, Arial, sans-serif;
+            font-size: clamp(25px, 5vw, 40px);
+            font-weight: 900;
+            text-align: center;
+            line-height: 1.8;
+            color: #ffffff;
+            -webkit-text-fill-color: #ffffff;
+            text-shadow:
+                0 0 5px #ffffff,
+                0 0 12px #ff00c8,
+                0 0 22px #00e5ff;
+            animation: basharTextGlow 2s ease-in-out infinite alternate;
+        }
+
+        .bashar-slogan {
+            position: relative;
+            z-index: 2;
+            margin-top: 8px;
+            text-align: center;
+            font-family: Tahoma, Arial, sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+            line-height: 2;
+            color: #ffffff;
+            -webkit-text-fill-color: #ffffff;
+            text-shadow:
+                0 0 6px #ff00c8,
+                0 0 14px #00e5ff;
+        }
+
+        .bashar-decoration {
+            position: relative;
+            z-index: 2;
+            margin-top: 9px;
+            text-align: center;
+            font-size: 18px;
+            letter-spacing: 7px;
+            animation: basharSparkle 2s ease-in-out infinite alternate;
+        }
+
+        .bashar-confetti {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .bashar-confetti span {
+            position: absolute;
+            top: -15px;
+            width: 7px;
+            height: 13px;
+            border-radius: 3px;
+            animation: basharFall 4s linear infinite;
+        }
+
+        .bashar-confetti span:nth-child(1) { left: 5%; background: #ff1744; }
+        .bashar-confetti span:nth-child(2) { left: 15%; background: #ff9100; animation-delay: 1s; }
+        .bashar-confetti span:nth-child(3) { left: 25%; background: #ffee58; animation-delay: 2s; }
+        .bashar-confetti span:nth-child(4) { left: 35%; background: #00e676; animation-delay: .5s; }
+        .bashar-confetti span:nth-child(5) { left: 45%; background: #00e5ff; animation-delay: 1.5s; }
+        .bashar-confetti span:nth-child(6) { left: 55%; background: #651fff; animation-delay: 2.5s; }
+        .bashar-confetti span:nth-child(7) { left: 65%; background: #ff00c8; animation-delay: .8s; }
+        .bashar-confetti span:nth-child(8) { left: 75%; background: #ffffff; animation-delay: 1.8s; }
+        .bashar-confetti span:nth-child(9) { left: 85%; background: #ff1744; animation-delay: 2.8s; }
+        .bashar-confetti span:nth-child(10) { left: 95%; background: #00e5ff; animation-delay: 1.2s; }
+
+        @keyframes basharTextGlow {
+            from {
+                text-shadow:
+                    0 0 5px #ffffff,
+                    0 0 10px #ff00c8;
+            }
+            to {
+                text-shadow:
+                    0 0 8px #ffffff,
+                    0 0 18px #00e5ff,
+                    0 0 25px #a855f7;
+            }
+        }
+
+        @keyframes basharBorder {
+            0%, 100% {
+                box-shadow:
+                    0 0 18px #ff00c855,
+                    0 0 35px #00e5ff33,
+                    inset 0 0 25px #ffffff0a;
+            }
+            50% {
+                box-shadow:
+                    0 0 25px #00e5ff77,
+                    0 0 45px #ff00c855,
+                    inset 0 0 30px #ffffff12;
+            }
+        }
+
+        @keyframes basharRotate {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes basharShine {
+            0%, 30% {
+                transform: translateX(-100%);
+            }
+            70%, 100% {
+                transform: translateX(100%);
+            }
+        }
+
+        @keyframes basharSparkle {
+            from {
+                opacity: .65;
+                transform: scale(.96);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1.04);
+            }
+        }
+
+        @keyframes basharFall {
+            0% {
+                transform: translateY(-10px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(170px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Messages */
+
+        .messages {
+            width: 100%;
+            max-width: 850px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding-bottom: 20px;
+        }
+
+        .message {
+            display: flex;
+            flex-direction: column;
+            max-width: 85%;
+            gap: 7px;
+        }
+
+        .message.user {
+            align-self: flex-start;
+        }
+
+        .message.assistant {
+            align-self: flex-end;
+        }
+
+        .message-label {
+            font-size: 11px;
+            color: #8290aa;
+        }
+
+        .message-bubble {
+            padding: 14px 17px;
+            border-radius: 15px;
+            line-height: 1.9;
+            font-size: 14px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .message.user .message-bubble {
+            background: #26365b;
+            border: 1px solid #3c507c;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.assistant .message-bubble {
+            background: #172239;
+            border: 1px solid #293754;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-image-card {
+            margin-top: 10px;
+            background: #0e1627;
+            border: 1px solid #33456b;
+            border-radius: 12px;
+            padding: 8px;
+            display: inline-flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 100%;
+        }
+
+        .chat-image-card img {
+            max-width: min(420px, 100%);
+            max-height: 360px;
+            border-radius: 8px;
+            object-fit: contain;
+            cursor: zoom-in;
+        }
+
+        .chat-image-actions {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .download-img-link {
+            font-size: 12px;
+            color: var(--accent);
+            text-decoration: none;
+            padding: 4px 8px;
+            border-radius: 6px;
+            background: #182542;
+        }
+
+        .download-img-link:hover {
+            background: #22345c;
+        }
+
+        .typing-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .typing-dots span {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            animation: pulseDot 1.2s infinite ease-in-out;
+        }
+
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes pulseDot {
+            0%, 80%, 100% {
+                opacity: 0.3;
+                transform: translateY(0);
+            }
+            40% {
+                opacity: 1;
+                transform: translateY(-3px);
+            }
+        }
+
+        .message-time {
+            color: #64748b;
+            font-size: 10px;
+        }
+
+        .empty-chat {
+            margin: auto;
+            text-align: center;
+            color: var(--muted);
+            line-height: 2;
+        }
+
+        /* Composer */
+
+        .composer-area {
+            width: 100%;
+            max-width: 850px;
+            margin: 20px auto 0;
+            flex-shrink: 0;
+        }
+
+        .composer-banners {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .mode-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #1b2846;
+            border: 1px solid #4961a8;
+            color: #e2e8f0;
+            border-radius: 10px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .attachment-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #172239;
+            border: 1px solid #3b4f7a;
+            color: #dbe5f5;
+            border-radius: 10px;
+            padding: 6px 11px;
+            font-size: 12px;
+        }
+
+        .attachment-name {
+            max-width: 320px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .clear-attachment {
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            font-size: 13px;
+            padding: 0 4px;
+            line-height: 1;
+        }
+
+        .clear-attachment:hover {
+            color: var(--danger);
+        }
+
+        .composer {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #172239;
+            border: 1px solid #344363;
+            border-radius: 16px;
+            padding: 10px 12px;
+        }
+
+        .composer.design-mode-active {
+            border-color: var(--accent);
+        }
+
+        .tool-btn {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border: 1px solid #344363;
+            border-radius: 12px;
+            background: #1e2c49;
+            color: #dbe5f5;
+            transition: .2s;
+        }
+
+        .tool-btn svg {
+            width: 18px;
+            height: 18px;
+            display: block;
+        }
+
+        .tool-btn:hover {
+            background: #283a5e;
+            border-color: var(--accent);
+        }
+
+        .tool-btn.active {
+            background: #273861;
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .tool-btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .composer textarea {
+            flex: 1;
+            resize: none;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: white;
+            font-size: 14px;
+            min-width: 0;
+            max-height: 150px;
+            padding: 10px 8px;
+            line-height: 1.7;
+        }
+
+        .composer textarea::placeholder {
+            color: #8795ad;
+        }
+
+        .composer textarea:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .send {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border: none;
+            border-radius: 12px;
+            background: var(--accent-dark);
+            color: white;
+            transition: .2s;
+        }
+
+        .send svg {
+            width: 18px;
+            height: 18px;
+            display: block;
+        }
+
+        .send:hover {
+            background: var(--accent);
+        }
+
+        .send:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .disclaimer {
+            text-align: center;
+            color: #64748b;
+            font-size: 11px;
+            margin-top: 12px;
+        }
+
+        .status-message {
+            min-height: 22px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .status-message.error {
+            color: var(--danger);
+        }
+
+        .status-message.success {
+            color: #4ade80;
+        }
+
+        /* Auth Overlay */
+
+        .auth-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(7, 11, 22, 0.9);
+            backdrop-filter: blur(8px);
+            padding: 16px;
+        }
+
+        .auth-overlay.hidden {
+            display: none;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 410px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        }
+
+        .auth-card h2 {
+            font-size: 21px;
+            margin-bottom: 6px;
+        }
+
+        .auth-card p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .auth-tab {
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--muted);
+            border-radius: 10px;
+            padding: 9px;
+            font-size: 13px;
+        }
+
+        .auth-tab.active {
+            background: var(--accent-dark);
+            border-color: var(--accent);
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .auth-field {
+            margin-bottom: 12px;
+        }
+
+        .auth-field label {
+            display: block;
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+
+        .auth-field input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: var(--text);
+            outline: none;
+        }
+
+        .auth-field input:focus {
+            border-color: var(--accent);
+        }
+
+        .auth-submit {
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+            padding: 11px;
+            background: var(--accent-dark);
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .auth-submit:hover {
+            background: var(--accent);
+        }
+
+        .auth-error {
+            min-height: 20px;
+            color: var(--danger);
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 700px) {
+            .sidebar {
+                width: 75px;
+                padding: 15px 8px;
+                align-items: center;
+            }
+
+            .brand {
+                font-size: 13px;
+                margin-bottom: 25px;
+            }
+
+            .brand span,
+            .new-chat span,
+            .section-title,
+            .search-box,
+            .profile-name,
+            .logout-btn {
+                display: none;
+            }
+
+            .new-chat {
+                width: 48px;
+                padding: 12px 5px;
+            }
+
+            .history-list {
+                width: 100%;
+            }
+
+            .history-item {
+                justify-content: center;
+                padding: 12px 5px;
+            }
+
+            .history-title,
+            .chat-action-btn {
+                display: none;
+            }
+
+            .profile {
+                justify-content: center;
+            }
+
+            .welcome h1 {
+                font-size: 24px;
+            }
+
+            .suggestions {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                padding: 0 14px;
+            }
+
+            .content {
+                padding: 22px 12px;
+            }
+
+            .message {
+                max-width: 95%;
+            }
+
+            .bashar-celebration {
+                width: 95%;
+                max-width: 420px;
+                min-height: 145px;
+                margin-top: 25px;
+                padding: 18px 10px;
+            }
+
+            .bashar-name {
+                font-size: 27px;
+            }
+
+            .bashar-slogan {
+                font-size: 12px;
+            }
+
+            .bashar-decoration {
+                font-size: 16px;
+                letter-spacing: 4px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .bashar-celebration,
+            .bashar-celebration *,
+            .bashar-celebration::before,
+            .bashar-celebration::after {
+                animation: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="authOverlay" class="auth-overlay" aria-modal="true" role="dialog">
+    <div class="auth-card">
+        <h2>BASHAR AI</h2>
+        <p>سجّل الدخول أو أنشئ حساباً للوصول إلى محادثاتك وملفاتك الخاصة.</p>
+
+        <div class="auth-tabs">
+            <button type="button" id="tabLogin" class="auth-tab active">تسجيل الدخول</button>
+            <button type="button" id="tabRegister" class="auth-tab">إنشاء حساب</button>
+        </div>
+
+        <form id="authForm">
+            <div class="auth-field">
+                <label for="authUsername">اسم المستخدم</label>
+                <input id="authUsername" name="username" type="text" required autocomplete="username">
+            </div>
+            <div class="auth-field">
+                <label for="authPassword">كلمة المرور</label>
+                <input id="authPassword" name="password" type="password" required autocomplete="current-password">
+            </div>
+            <button type="submit" id="authSubmitBtn" class="auth-submit">دخول</button>
+            <div id="authError" class="auth-error"></div>
+        </form>
+    </div>
+</div>
+
+<div class="app">
+
+    <aside class="sidebar">
+
+        <div class="brand">BASHAR <span>AI</span></div>
+
+        <button class="new-chat" id="newChatBtn">
+            ＋ <span>محادثة جديدة</span>
+        </button>
+
+        <div class="section-title">المحادثات السابقة</div>
+
+        <div class="search-box">
+            <input
+                type="search"
+                class="search-input"
+                id="searchInput"
+                placeholder="ابحث في المحادثات والرسائل..."
+                aria-label="ابحث في المحادثات والرسائل"
+            >
+        </div>
+
+        <div class="history-list" id="historyList">
+            <div class="empty-history">جارٍ تحميل المحادثات...</div>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="avatar" id="userAvatar">B</div>
+                <span class="profile-name" id="currentUserName">غير مسجل</span>
+            </div>
+            <button type="button" class="logout-btn" id="logoutBtn">خروج</button>
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <div class="topbar-title" id="conversationTitle">
+                المساعد الشخصي
+            </div>
+
+            <div class="online" id="connectionStatus">
+                ● جارٍ الاتصال
+            </div>
+
+        </header>
+
+        <section class="content" id="content">
+
+            <div class="welcome" id="welcome">
+
+                <div class="welcome-icon">✦</div>
+
+                <h1>مرحباً بك في <span>BASHAR AI</span></h1>
+
+                <p>
+                    مساعدك الشخصي للبحث والتعلم وتنظيم أعمالك وإنشاء الصور.
+                    <br>
+                    كيف يمكنني مساعدتك اليوم؟
+                </p>
+
+                <div class="bashar-celebration">
+
+                    <div class="bashar-confetti">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                    <div class="bashar-name">
+                        ✨ بشار الصربي ✨
+                    </div>
+
+                    <div class="bashar-slogan">
+                        حضورٌ استثنائي.. وإبداعٌ بلا حدود
+                    </div>
+
+                    <div class="bashar-decoration">
+                        🎉 💎 🌈 🎊 ✨
+                    </div>
+
+                </div>
+
+                <div class="suggestions">
+
+                    <button class="suggestion"
+                            data-message="ابحث لي عن أحدث التقنيات في الذكاء الاصطناعي">
+                        ⌕ البحث والمعرفة
+                        <small>اكتشف المعلومات والموضوعات الجديدة</small>
+                    </button>
+
+                    <button class="suggestion"
+                            data-message="ساعدني في تلخيص ملف أو بحث">
+                        ▤ تلخيص الملفات
+                        <small>تلخيص وتحليل المستندات</small>
+                    </button>
+
+                    <button class="suggestion"
+                            data-design-prompt="صمّم لي صورة فاخرة لسيارة سوداء كلاسيكية أمام قصر مضيء بإضاءة سينمائية ذهبية">
+                        ▣ إنشاء صورة
+                        <small>توليد وتعديل الصور بالذكاء الاصطناعي</small>
+                    </button>
+
+                    <button class="suggestion"
+                            data-message="اشرح لي موضوعاً أريد تعلمه">
+                        ✧ التعلم والإجابة
+                        <small>اسأل وتعلم خطوة بخطوة</small>
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="messages" id="messages" hidden></div>
+
+            <div class="composer-area">
+
+                <div class="composer-banners" id="composerBanners">
+                    <div class="mode-badge" id="designModeBadge" hidden>
+                        <span>إنشاء صورة</span>
+                        <button
+                            type="button"
+                            class="clear-attachment"
+                            id="exitDesignModeBtn"
+                            title="إلغاء إنشاء صورة"
+                        >
+                            ✕
+                        </button>
+                    </div>
+
+                    <div class="attachment-bar" id="attachmentBar" hidden>
+                        <span class="attachment-name" id="attachmentName"></span>
+                        <button
+                            type="button"
+                            class="clear-attachment"
+                            id="clearAttachmentBtn"
+                            title="إزالة المرفق"
+                        >
+                            ✕
+                        </button>
+                    </div>
+                </div>
+
+                <div class="composer" id="composerBox">
+
+                    <input
+                        type="file"
+                        id="fileInput"
+                        accept=".pdf,.docx,.txt,.md,.csv,.json,.py,.log,.html,.xml"
+                        hidden
+                    >
+
+                    <input
+                        type="file"
+                        id="imageInput"
+                        accept=".png,.jpg,.jpeg,.webp,image/*"
+                        hidden
+                    >
+
+                    <button
+                        type="button"
+                        class="tool-btn"
+                        id="attachBtn"
+                        title="إرفاق ملف مستند"
+                        aria-label="إرفاق ملف مستند"
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21.44 11.05l-8.49 8.49a5.5 5.5 0 0 1-7.78-7.78l8.49-8.49a3.5 3.5 0 0 1 4.95 4.95l-8.49 8.49a1.5 1.5 0 0 1-2.12-2.12l7.78-7.78"/>
+                        </svg>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="tool-btn"
+                        id="designModeBtn"
+                        title="إنشاء صورة"
+                        aria-label="إنشاء صورة"
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                    </button>
+
+                    <textarea
+                        id="messageInput"
+                        rows="1"
+                        placeholder="اكتب سؤالك أو اطلب من مساعدك..."
+                    ></textarea>
+
+                    <button class="send" id="sendBtn" title="إرسال الرسالة" aria-label="إرسال الرسالة">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="22" y1="2" x2="11" y2="13"/>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                        </svg>
+                    </button>
+
+                </div>
+
+                <div class="status-message" id="statusMessage"
+                     role="status" aria-live="polite"></div>
+
+                <div class="disclaimer">
+                    BASHAR AI — مساعدك الشخصي
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+"use strict";
+
+/* API Configuration */
+
+const API_BASE = "/api/conversations";
+const AUTH_BASE = "/api/auth";
+
+let authMode = "login";
+let currentConversationId = null;
+let isSending = false;
+let searchDebounceTimer = null;
+let selectedFile = null;
+let selectedImage = null;
+let isDesignMode = false;
+
+
+/* DOM Elements */
+
+const authOverlay = document.getElementById("authOverlay");
+const authForm = document.getElementById("authForm");
+const authError = document.getElementById("authError");
+const authSubmitBtn = document.getElementById("authSubmitBtn");
+const tabLogin = document.getElementById("tabLogin");
+const tabRegister = document.getElementById("tabRegister");
+const currentUserName = document.getElementById("currentUserName");
+const userAvatar = document.getElementById("userAvatar");
+const logoutBtn = document.getElementById("logoutBtn");
+
+const historyList = document.getElementById("historyList");
+const searchInput = document.getElementById("searchInput");
+const welcome = document.getElementById("welcome");
+const messagesContainer = document.getElementById("messages");
+const composerBox = document.getElementById("composerBox");
+const designModeBadge = document.getElementById("designModeBadge");
+const exitDesignModeBtn = document.getElementById("exitDesignModeBtn");
+const attachmentBar = document.getElementById("attachmentBar");
+const attachmentName = document.getElementById("attachmentName");
+const clearAttachmentBtn = document.getElementById("clearAttachmentBtn");
+const fileInput = document.getElementById("fileInput");
+const imageInput = document.getElementById("imageInput");
+const attachBtn = document.getElementById("attachBtn");
+const designModeBtn = document.getElementById("designModeBtn");
+const messageInput = document.getElementById("messageInput");
+const sendBtn = document.getElementById("sendBtn");
+const newChatBtn = document.getElementById("newChatBtn");
+const conversationTitle = document.getElementById("conversationTitle");
+const connectionStatus = document.getElementById("connectionStatus");
+const statusMessage = document.getElementById("statusMessage");
+
+
+/* Auth Helpers */
+
+function setAuthMode(mode) {
+    authMode = mode;
+    const isLogin = mode === "login";
+    tabLogin.classList.toggle("active", isLogin);
+    tabRegister.classList.toggle("active", !isLogin);
+    authSubmitBtn.textContent = isLogin ? "دخول" : "إنشاء حساب";
+    document.getElementById("authPassword").autocomplete = isLogin
+        ? "current-password"
+        : "new-password";
+    authError.textContent = "";
+}
+
+function showAuthOverlay(message = "") {
+    authError.textContent = message;
+    authOverlay.classList.remove("hidden");
+    currentUserName.textContent = "غير مسجل";
+    userAvatar.textContent = "B";
+}
+
+function hideAuthOverlay(user) {
+    authOverlay.classList.add("hidden");
+    authError.textContent = "";
+    const uname = user && user.username ? String(user.username) : "مستخدم";
+    currentUserName.textContent = uname;
+    userAvatar.textContent = uname.slice(0, 1).toUpperCase() || "B";
+}
+
+
+/* API & Error Formatting Helpers */
+
+function formatApiError(data, fallback = "حدث خطأ أثناء الاتصال بالخادم.") {
+    if (!data) return fallback;
+
+    const detail = data.detail !== undefined ? data.detail : data;
+    if (typeof detail === "string") {
+        const clean = detail.trim();
+        return clean || fallback;
+    }
+
+    if (Array.isArray(detail)) {
+        const messages = detail
+            .map(item => {
+                if (typeof item === "string") return item.trim();
+                if (item && typeof item === "object") {
+                    const msg = typeof item.msg === "string" ? item.msg.trim() : "";
+                    const loc = Array.isArray(item.loc)
+                        ? item.loc.filter(part => part !== "body").join(".")
+                        : "";
+                    if (msg && loc) return `${loc}: ${msg}`;
+                    if (msg) return msg;
+                }
+                return "";
+            })
+            .filter(Boolean);
+        return messages.length > 0 ? messages.join(" | ") : fallback;
+    }
+
+    if (typeof detail === "object") {
+        if (typeof detail.message === "string" && detail.message.trim()) {
+            return detail.message.trim();
+        }
+        if (typeof detail.error === "string" && detail.error.trim()) {
+            return detail.error.trim();
+        }
+    }
+
+    return fallback;
+}
+
+async function apiRequest(url, options = {}) {
+
+    const isFormData = options.body instanceof FormData;
+    const headers = {
+        "Accept": "application/json",
+        ...(!isFormData && options.body ? {
+            "Content-Type": "application/json"
+        } : {}),
+        ...options.headers
+    };
+
+    const response = await fetch(url, {
+        ...options,
+        credentials: "same-origin",
+        headers
+    });
+
+    const text = await response.text();
+
+    let data = null;
+
+    if (text) {
+        try {
+            data = JSON.parse(text);
+        } catch {
+            if (response.status === 429) {
+                throw new Error("تم تجاوز الحد المسموح من الطلبات. يرجى المحاولة بعد قليل.");
+            }
+            throw new Error("استجابة غير صالحة من الخادم.");
+        }
+    }
+
+    if (response.status === 401 && !url.startsWith(AUTH_BASE)) {
+        currentConversationId = null;
+        showWelcome();
+        showAuthOverlay("انتهت الجلسة أو يلزم تسجيل الدخول.");
+        throw new Error("UNAUTHORIZED");
+    }
+
+    if (!response.ok) {
+        throw new Error(formatApiError(data));
+    }
+
+    return data;
+}
+
+
+/* UI Helpers */
+
+function setComposerBusy(busy) {
+    isSending = busy;
+    sendBtn.disabled = busy;
+    messageInput.disabled = busy;
+    newChatBtn.disabled = busy;
+    attachBtn.disabled = busy;
+    designModeBtn.disabled = busy;
+    clearAttachmentBtn.disabled = busy;
+    exitDesignModeBtn.disabled = busy;
+    logoutBtn.disabled = busy;
+}
+
+function updatePlaceholder() {
+    if (isDesignMode) {
+        messageInput.placeholder = selectedImage
+            ? "صف التعديل أو اتركه فارغاً لإعادة إنشاء الصورة..."
+            : "صف الصورة التي تريد إنشاءها...";
+    } else if (selectedFile) {
+        messageInput.placeholder = "اكتب سؤالك حول الملف أو اتركه فارغاً للتلخيص...";
+    } else {
+        messageInput.placeholder = "اكتب سؤالك أو اطلب من مساعدك...";
+    }
+}
+
+function syncAttachmentBar() {
+    if (selectedImage) {
+        attachmentName.textContent = `الصورة: ${selectedImage.name}`;
+        attachmentBar.hidden = false;
+    } else if (selectedFile) {
+        attachmentName.textContent = `الملف: ${selectedFile.name}`;
+        attachmentBar.hidden = false;
+    } else {
+        attachmentName.textContent = "";
+        attachmentBar.hidden = true;
+    }
+    updatePlaceholder();
+}
+
+function setSelectedFile(file) {
+    selectedFile = file || null;
+    if (selectedFile) {
+        selectedImage = null;
+        imageInput.value = "";
+        setDesignMode(false, false);
+    } else {
+        fileInput.value = "";
+    }
+    syncAttachmentBar();
+}
+
+function setSelectedImage(image) {
+    selectedImage = image || null;
+    if (selectedImage) {
+        selectedFile = null;
+        fileInput.value = "";
+        setDesignMode(true, false);
+    } else {
+        imageInput.value = "";
+    }
+    syncAttachmentBar();
+}
+
+function setDesignMode(enabled, openPickerIfEmpty = false) {
+    isDesignMode = Boolean(enabled);
+    designModeBtn.classList.toggle("active", isDesignMode);
+    composerBox.classList.toggle("design-mode-active", isDesignMode);
+    designModeBadge.hidden = !isDesignMode;
+
+    if (!isDesignMode) {
+        selectedImage = null;
+        imageInput.value = "";
+    } else if (openPickerIfEmpty && !selectedImage) {
+        imageInput.click();
+    }
+
+    syncAttachmentBar();
+}
+
+function showStatus(message, type = "") {
+    statusMessage.textContent = message;
+    statusMessage.className = "status-message " + type;
+}
+
+function setConnection(online) {
+    connectionStatus.textContent = online
+        ? "● النظام متصل"
+        : "● تعذر الاتصال";
+
+    connectionStatus.classList.toggle("offline", !online);
+}
+
+function showWelcome() {
+    welcome.hidden = false;
+    messagesContainer.hidden = true;
+    messagesContainer.replaceChildren();
+}
+
+function showMessages() {
+    welcome.hidden = true;
+    messagesContainer.hidden = false;
+}
+
+function scrollToBottom() {
+    messagesContainer.scrollIntoView({
+        behavior: "smooth",
+        block: "end"
+    });
+}
+
+function formatDate(value) {
+    if (!value) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return date.toLocaleString("ar", {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+function isSafeGeneratedMediaUrl(url) {
+    const clean = String(url || "").trim();
+    return (
+        clean.startsWith("/api/media/generated/") ||
+        clean.startsWith("/static/generated/")
+    );
+}
+
+function appendImageCard(container, imageUrl) {
+    const safeUrl = String(imageUrl || "").trim();
+    if (!isSafeGeneratedMediaUrl(safeUrl)) {
+        container.appendChild(document.createTextNode(`[IMAGE:${safeUrl}]`));
+        return;
+    }
+
+    const card = document.createElement("div");
+    card.className = "chat-image-card";
+
+    const img = document.createElement("img");
+    img.src = safeUrl;
+    img.alt = "صورة تم إنشاؤها بواسطة BASHAR AI";
+    img.loading = "lazy";
+    img.addEventListener("click", () => {
+        window.open(safeUrl, "_blank", "noopener");
+    });
+
+    const actions = document.createElement("div");
+    actions.className = "chat-image-actions";
+
+    const downloadLink = document.createElement("a");
+    downloadLink.className = "download-img-link";
+    downloadLink.href = safeUrl;
+    downloadLink.download = safeUrl.split("/").pop() || "bashar_ai_image.png";
+    downloadLink.textContent = "تحميل الصورة";
+
+    actions.appendChild(downloadLink);
+    card.append(img, actions);
+    container.appendChild(card);
+}
+
+function setFormattedText(element, rawText) {
+    element.replaceChildren();
+    const lines = String(rawText ?? "").split("\n");
+
+    lines.forEach((line, lineIndex) => {
+        const tokenRegex = /(\[IMAGE:(?:\/api\/media|\/static)\/generated\/[^\]]+\]|\*\*[^*]+\*\*)/g;
+        const parts = line.split(tokenRegex);
+
+        parts.forEach(part => {
+            if (!part) return;
+
+            if (part.startsWith("[IMAGE:") && part.endsWith("]")) {
+                const imgUrl = part.slice(7, -1).trim();
+                appendImageCard(element, imgUrl);
+            } else if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+                const strong = document.createElement("strong");
+                strong.textContent = part.slice(2, -2);
+                element.appendChild(strong);
+            } else {
+                element.appendChild(document.createTextNode(part));
+            }
+        });
+
+        if (lineIndex < lines.length - 1) {
+            element.appendChild(document.createElement("br"));
+        }
+    });
+}
+
+
+/* Typing Indicator */
+
+function showTypingIndicator(customText = "يكتب الرد") {
+    removeTypingIndicator();
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "message assistant";
+    wrapper.id = "typingIndicator";
+
+    const label = document.createElement("div");
+    label.className = "message-label";
+    label.textContent = "BASHAR AI";
+
+    const bubble = document.createElement("div");
+    bubble.className = "message-bubble typing-indicator";
+
+    const text = document.createElement("span");
+    text.textContent = customText;
+
+    const dots = document.createElement("span");
+    dots.className = "typing-dots";
+    dots.append(
+        document.createElement("span"),
+        document.createElement("span"),
+        document.createElement("span")
+    );
+
+    bubble.append(text, dots);
+    wrapper.append(label, bubble);
+    messagesContainer.appendChild(wrapper);
+    scrollToBottom();
+}
+
+function removeTypingIndicator() {
+    const existing = document.getElementById("typingIndicator");
+    if (existing) existing.remove();
+}
+
+
+/* Render Message */
+
+function renderMessage(message) {
+    const wrapper = document.createElement("div");
+    wrapper.className = message.role === "assistant" ? "message assistant" : "message user";
+
+    const label = document.createElement("div");
+    label.className = "message-label";
+    label.textContent = message.role === "assistant" ? "BASHAR AI" : "أنت";
+
+    const bubble = document.createElement("div");
+    bubble.className = "message-bubble";
+    setFormattedText(bubble, message.content);
+
+    const time = document.createElement("div");
+    time.className = "message-time";
+    time.textContent = formatDate(message.created_at);
+
+    wrapper.append(label, bubble, time);
+    messagesContainer.appendChild(wrapper);
+}
+
+function renderMessages(messages) {
+    messagesContainer.replaceChildren();
+
+    if (!messages || messages.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-chat";
+        empty.textContent = "هذه المحادثة فارغة. ابدأ بكتابة رسالتك.";
+        messagesContainer.appendChild(empty);
+    } else {
+        messages.forEach(renderMessage);
+    }
+
+    showMessages();
+    scrollToBottom();
+}
+
+
+/* Load & Search Conversations */
+
+async function loadConversations(query = "") {
+    try {
+        const cleanQuery = typeof query === "string" ? query.trim() : "";
+        const url = cleanQuery
+            ? `${API_BASE}/?q=${encodeURIComponent(cleanQuery)}`
+            : `${API_BASE}/`;
+
+        const conversations = await apiRequest(url);
+        setConnection(true);
+        historyList.replaceChildren();
+
+        if (!conversations || conversations.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "empty-history";
+            empty.textContent = cleanQuery
+                ? `لا توجد نتائج مطابقة لـ "${cleanQuery}".`
+                : "لا توجد محادثات سابقة.";
+            historyList.appendChild(empty);
+            return;
+        }
+
+        conversations.forEach(conversation => {
+            const item = document.createElement("div");
+            item.className = "history-item";
+            if (conversation.id === currentConversationId) {
+                item.classList.add("active");
+            }
+
+            const icon = document.createElement("span");
+            icon.textContent = "◷";
+
+            const title = document.createElement("span");
+            title.className = "history-title";
+            title.textContent = conversation.title;
+
+            const renameBtn = document.createElement("button");
+            renameBtn.className = "chat-action-btn rename-chat";
+            renameBtn.type = "button";
+            renameBtn.textContent = "✎";
+            renameBtn.title = "تعديل عنوان المحادثة";
+            renameBtn.addEventListener("click", event => {
+                event.stopPropagation();
+                renameConversation(conversation.id, conversation.title);
+            });
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.className = "chat-action-btn delete-chat";
+            deleteBtn.type = "button";
+            deleteBtn.textContent = "✕";
+            deleteBtn.title = "حذف المحادثة";
+            deleteBtn.addEventListener("click", event => {
+                event.stopPropagation();
+                deleteConversation(conversation.id);
+            });
+
+            item.addEventListener("click", () => {
+                openConversation(conversation.id);
+            });
+
+            item.append(icon, title, renameBtn, deleteBtn);
+            historyList.appendChild(item);
+        });
+    } catch (error) {
+        if (error.message === "UNAUTHORIZED") return;
+        setConnection(false);
+        historyList.replaceChildren();
+
+        const message = document.createElement("div");
+        message.className = "empty-history";
+        message.textContent = "تعذر تحميل المحادثات. " + error.message;
+        historyList.appendChild(message);
+        showStatus(error.message, "error");
+    }
+}
+
+
+/* Rename Conversation */
+
+async function renameConversation(id, currentTitle) {
+    const nextTitle = window.prompt("أدخل العنوان الجديد للمحادثة:", currentTitle || "");
+    if (nextTitle === null) return;
+
+    const cleanTitle = nextTitle.trim();
+    if (!cleanTitle) {
+        showStatus("عنوان المحادثة لا يمكن أن يكون فارغاً.", "error");
+        return;
+    }
+
+    try {
+        const updated = await apiRequest(`${API_BASE}/${id}`, {
+            method: "PATCH",
+            body: JSON.stringify({ title: cleanTitle })
+        });
+        if (currentConversationId === id) {
+            conversationTitle.textContent = updated.title;
+        }
+        await loadConversations(searchInput.value);
+        showStatus("تم تعديل عنوان المحادثة بنجاح.", "success");
+    } catch (error) {
+        if (error.message !== "UNAUTHORIZED") showStatus(error.message, "error");
+    }
+}
+
+
+/* Create Conversation */
+
+async function createConversation() {
+    const conversation = await apiRequest(`${API_BASE}/`, {
+        method: "POST",
+        body: JSON.stringify({ title: "محادثة جديدة" })
+    });
+    currentConversationId = conversation.id;
+    conversationTitle.textContent = conversation.title;
+    showWelcome();
+    showStatus("");
+    await loadConversations(searchInput.value);
+    messageInput.focus();
+    return conversation;
+}
+
+
+/* Open Conversation */
+
+async function openConversation(id) {
+    try {
+        showStatus("جارٍ تحميل المحادثة...");
+        const conversation = await apiRequest(`${API_BASE}/${id}`);
+        currentConversationId = conversation.id;
+        conversationTitle.textContent = conversation.title;
+        renderMessages(conversation.messages);
+        await loadConversations(searchInput.value);
+        showStatus("");
+        setConnection(true);
+    } catch (error) {
+        if (error.message === "UNAUTHORIZED") return;
+        setConnection(false);
+        showStatus(error.message, "error");
+    }
+}
+
+
+/* Send Message, File, or Image Generation */
+
+async function sendMessage() {
+    if (isSending) return;
+
+    const content = messageInput.value.trim();
+    const fileToSend = selectedFile;
+    const imageToSend = selectedImage;
+    const useImageDesign = Boolean(isDesignMode || imageToSend);
+
+    if (useImageDesign && !content && !imageToSend) {
+        showStatus("يرجى كتابة وصف الصورة أو إرفاق صورة مرجعية.", "error");
+        messageInput.focus();
+        return;
+    }
+
+    if (!content && !fileToSend && !imageToSend) return;
+
+    setComposerBusy(true);
+    showStatus(
+        useImageDesign
+            ? (imageToSend ? "جارٍ تحليل الصورة المرجعية وتوليد التصميم..." : "جارٍ إنشاء الصورة...")
+            : fileToSend
+                ? "جارٍ رفع الملف وتحليله..."
+                : "جارٍ إرسال الرسالة وتوليد الرد..."
+    );
+
+    let sentOk = false;
+
+    try {
+        if (!currentConversationId) {
+            await createConversation();
+        }
+
+        const conversationId = currentConversationId;
+        if (messagesContainer.querySelector(".empty-chat")) {
+            messagesContainer.replaceChildren();
+        }
+        showMessages();
+
+        let previewText = content;
+        if (useImageDesign) {
+            previewText = imageToSend
+                ? `إنشاء صورة (${imageToSend.name}): ${content || "إعادة إنشاء مستوحاة"}`
+                : `إنشاء صورة: ${content}`;
+        } else if (fileToSend) {
+            previewText = `الملف: ${fileToSend.name}\nالطلب: ${content || "لخّص محتوى هذا الملف وقدّم أبرز النقاط بدقة."}`;
+        }
+
+        renderMessage({
+            role: "user",
+            content: previewText,
+            created_at: new Date().toISOString()
+        });
+
+        showTypingIndicator(useImageDesign ? "ينشئ الصورة" : "يكتب الرد");
+
+        messageInput.value = "";
+        messageInput.style.height = "auto";
+        setSelectedFile(null);
+        setSelectedImage(null);
+        sentOk = true;
+
+        let askResult = null;
+
+        if (useImageDesign) {
+            const formData = new FormData();
+            formData.append("prompt", content);
+            if (imageToSend) {
+                formData.append("image", imageToSend);
+            }
+            askResult = await apiRequest(`${API_BASE}/${conversationId}/design-image`, {
+                method: "POST",
+                body: formData
+            });
+        } else if (fileToSend) {
+            const formData = new FormData();
+            formData.append("file", fileToSend);
+            formData.append("prompt", content);
+            askResult = await apiRequest(`${API_BASE}/${conversationId}/ask-file`, {
+                method: "POST",
+                body: formData
+            });
+        } else {
+            askResult = await apiRequest(`${API_BASE}/${conversationId}/ask`, {
+                method: "POST",
+                body: JSON.stringify({ content })
+            });
+        }
+
+        removeTypingIndicator();
+        await openConversation(conversationId);
+
+        showStatus(
+            useImageDesign && askResult?.assistant_message
+                ? "تم إنشاء الصورة وحفظها بنجاح."
+                : "تم استلام وحفظ الرد بنجاح.",
+            "success"
+        );
+        setConnection(true);
+    } catch (error) {
+        removeTypingIndicator();
+        if (error.message === "UNAUTHORIZED") return;
+        showStatus(error.message, "error");
+        if (!sentOk) {
+            messageInput.value = content;
+            if (fileToSend) setSelectedFile(fileToSend);
+            else if (imageToSend) setSelectedImage(imageToSend);
+        }
+    } finally {
+        setComposerBusy(false);
+        messageInput.focus();
+    }
+}
+
+
+/* Delete Conversation */
+
+async function deleteConversation(id) {
+    if (!window.confirm("هل تريد حذف هذه المحادثة نهائياً؟")) return;
+
+    try {
+        await apiRequest(`${API_BASE}/${id}`, { method: "DELETE" });
+        if (currentConversationId === id) {
+            currentConversationId = null;
+            conversationTitle.textContent = "المساعد الشخصي";
+            showWelcome();
+        }
+        await loadConversations(searchInput.value);
+        showStatus("تم حذف المحادثة بنجاح.", "success");
+    } catch (error) {
+        if (error.message !== "UNAUTHORIZED") showStatus(error.message, "error");
+    }
+}
+
+
+/* New Chat */
+
+async function newChat() {
+    if (isSending) return;
+    try {
+        await createConversation();
+    } catch (error) {
+        if (error.message === "UNAUTHORIZED") return;
+        showStatus(error.message, "error");
+        setConnection(false);
+    }
+}
+
+
+/* Auth Events */
+
+tabLogin.addEventListener("click", () => setAuthMode("login"));
+tabRegister.addEventListener("click", () => setAuthMode("register"));
+
+authForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    authError.textContent = "";
+
+    const username = document.getElementById("authUsername").value.trim();
+    const password = document.getElementById("authPassword").value;
+    const endpoint = authMode === "login" ? `${AUTH_BASE}/login` : `${AUTH_BASE}/register`;
+
+    authSubmitBtn.disabled = true;
+    try {
+        const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify({ username, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            authError.textContent = formatApiError(data, "تعذر إتمام العملية.");
+            return;
+        }
+        document.getElementById("authPassword").value = "";
+        currentConversationId = null;
+        hideAuthOverlay(data);
+        showWelcome();
+        await loadConversations();
+        messageInput.focus();
+    } catch {
+        authError.textContent = "تعذر الاتصال بالخادم.";
+    } finally {
+        authSubmitBtn.disabled = false;
+    }
+});
+
+logoutBtn.addEventListener("click", async () => {
+    try {
+        await fetch(`${AUTH_BASE}/logout`, {
+            method: "POST",
+            credentials: "same-origin"
+        });
+    } finally {
+        currentConversationId = null;
+        historyList.replaceChildren();
+        conversationTitle.textContent = "المساعد الشخصي";
+        showWelcome();
+        showAuthOverlay();
+    }
+});
+
+
+/* Suggestions & Composer Events */
+
+document.querySelectorAll(".suggestion").forEach(button => {
+    button.addEventListener("click", () => {
+        if (button.dataset.designPrompt) {
+            setDesignMode(true, false);
+            messageInput.value = button.dataset.designPrompt;
+        } else {
+            setDesignMode(false, false);
+            messageInput.value = button.dataset.message || "";
+        }
+        messageInput.focus();
+        messageInput.dispatchEvent(new Event("input"));
+    });
+});
+
+attachBtn.addEventListener("click", () => {
+    if (!isSending) fileInput.click();
+});
+
+fileInput.addEventListener("change", () => {
+    const file = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+    setSelectedFile(file);
+    messageInput.focus();
+});
+
+designModeBtn.addEventListener("click", () => {
+    if (isSending) return;
+    if (!isDesignMode) setDesignMode(true, true);
+    else if (!selectedImage) imageInput.click();
+    else setDesignMode(false, false);
+    messageInput.focus();
+});
+
+imageInput.addEventListener("change", () => {
+    const imgFile = imageInput.files && imageInput.files[0] ? imageInput.files[0] : null;
+    if (imgFile) setSelectedImage(imgFile);
+    else if (!selectedImage) setDesignMode(true, false);
+    messageInput.focus();
+});
+
+exitDesignModeBtn.addEventListener("click", () => {
+    setDesignMode(false, false);
+    messageInput.focus();
+});
+
+clearAttachmentBtn.addEventListener("click", () => {
+    if (selectedImage) setSelectedImage(null);
+    else setSelectedFile(null);
+    messageInput.focus();
+});
+
+searchInput.addEventListener("input", () => {
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(() => {
+        loadConversations(searchInput.value);
+    }, 250);
+});
+
+sendBtn.addEventListener("click", sendMessage);
+newChatBtn.addEventListener("click", newChat);
+
+messageInput.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+    }
+});
+
+messageInput.addEventListener("input", () => {
+    messageInput.style.height = "auto";
+    messageInput.style.height = Math.min(messageInput.scrollHeight, 150) + "px";
+});
+
+
+/* Application Startup */
+
+async function initializeApp() {
+    try {
+        const res = await fetch(`${AUTH_BASE}/me`, { credentials: "same-origin" });
+        if (!res.ok) {
+            setConnection(true);
+            showAuthOverlay();
+            return;
+        }
+        const user = await res.json();
+        hideAuthOverlay(user);
+        await loadConversations();
+        showWelcome();
+        messageInput.focus();
+    } catch {
+        setConnection(false);
+        showAuthOverlay("تعذر التحقق من الجلسة.");
+    }
+}
+
+initializeApp();
+</script>
+
+</body>
+</html>
